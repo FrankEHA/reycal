@@ -1,0 +1,456 @@
+/* Panel de personal y acceso; aislado de la tienda pública. */
+.rp-shell,
+.rp-login-page,
+.rp-loading {
+  font-family: var(--font-geist-sans), Arial, sans-serif;
+  color: #24372a;
+  background: #f4f7f5;
+  font-size: 14px;
+  line-height: 1.6;
+}
+.rp-shell *,
+.rp-login-page * {
+  box-sizing: border-box;
+}
+.rp-shell {
+  min-height: 100dvh;
+  display: grid;
+  grid-template-columns: 245px minmax(0, 1fr);
+}
+.rp-shell a,
+.rp-login-page a {
+  text-decoration: none;
+  color: #168540;
+}
+.rp-sidebar {
+  background: #0f3d2e;
+  color: #e5f3e9;
+  padding: 28px 17px;
+}
+.rp-brand {
+  font-size: 29px;
+  font-weight: 750;
+  display: block;
+  letter-spacing: -1px;
+}
+.rp-sidebar .rp-brand {
+  color: white;
+  padding-inline: 9px;
+}
+.rp-brand span {
+  display: block;
+  font-size: 11px;
+  font-weight: 400;
+  letter-spacing: 0.4px;
+  color: #a5cbb4;
+}
+.rp-sidebar nav {
+  margin-top: 35px;
+}
+.rp-sidebar nav a {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 13px;
+  font-size: 12px;
+  color: white;
+  background: #ffffff14;
+  border: 1px solid #ffffff20;
+  border-radius: 7px;
+}
+.rp-count {
+  min-width: 23px;
+  padding: 1px 6px;
+  border-radius: 20px;
+  background: #28b363;
+  color: white;
+  text-align: center;
+  margin-left: auto;
+}
+.rp-sidebar .rp-public-link {
+  display: block;
+  color: #b9d6c5;
+  font-size: 12px;
+  padding: 20px 9px;
+}
+.rp-main {
+  min-width: 0;
+}
+.rp-header {
+  min-height: 76px;
+  padding: 20px 35px;
+  background: white;
+  border-bottom: 1px solid #dfe8e1;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+}
+.rp-header small {
+  margin-left: 12px;
+  color: #7a897f;
+  font-size: 11px;
+}
+.rp-content {
+  padding: 31px 35px;
+  max-width: 1500px;
+  margin: auto;
+}
+.rp-shell button,
+.rp-login-page button {
+  cursor: pointer;
+  font: inherit;
+  font-size: 12px;
+  border: 1px solid #c9d9cd;
+  border-radius: 6px;
+  background: white;
+  padding: 9px 14px;
+  color: #23613b;
+}
+.rp-shell button:disabled,
+.rp-login-page button:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+.rp-shell button.rp-primary,
+.rp-login-page button.rp-primary {
+  background: #16a34a;
+  border-color: #16a34a;
+  color: white;
+  font-weight: 600;
+}
+.rp-shell button.rp-danger {
+  color: #a9473c;
+  border-color: #e5beb7;
+}
+.rp-shell input,
+.rp-shell select,
+.rp-shell textarea,
+.rp-login-page input {
+  width: 100%;
+  font: inherit;
+  font-size: 13px;
+  border: 1px solid #d5e1d8;
+  border-radius: 6px;
+  padding: 10px 12px;
+  background: white;
+  min-width: 0;
+}
+.rp-shell :focus-visible,
+.rp-login-page :focus-visible {
+  outline: 3px solid #67c78a;
+  outline-offset: 2px;
+}
+.rp-page-title {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 15px;
+  margin-bottom: 24px;
+}
+.rp-page-title h1 {
+  font-size: 25px;
+  font-weight: 700;
+  letter-spacing: -0.6px;
+}
+.rp-page-title p {
+  font-size: 12px;
+  color: #718479;
+  margin-top: 6px;
+}
+.rp-filters {
+  display: flex;
+  align-items: end;
+  gap: 15px;
+  flex-wrap: wrap;
+  padding: 19px;
+  background: white;
+  border: 1px solid #dfe8e1;
+  border-radius: 9px;
+  margin-bottom: 20px;
+}
+.rp-filters label {
+  font-size: 11px;
+  font-weight: 600;
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+.rp-filters label:first-child {
+  flex: 1;
+  min-width: 200px;
+}
+.rp-filters > a {
+  font-size: 12px;
+  padding-bottom: 9px;
+}
+.rp-table-wrap {
+  overflow-x: auto;
+  border: 1px solid #dfe8e1;
+  border-radius: 9px;
+  background: white;
+}
+.rp-table-wrap table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 12px;
+  min-width: 850px;
+}
+.rp-table-wrap th {
+  background: #edf3ee;
+  font-size: 11px;
+  text-align: left;
+  font-weight: 650;
+}
+.rp-table-wrap td,
+.rp-table-wrap th {
+  padding: 14px;
+  border-bottom: 1px solid #e6ede7;
+}
+.rp-table-wrap tr:last-child td {
+  border-bottom: 0;
+}
+.rp-table-wrap tr.rp-new {
+  background: #f0fcf2;
+}
+.rp-table-wrap tr.rp-new td:first-child {
+  box-shadow: inset 3px 0 #16a34a;
+  font-weight: 650;
+}
+.rp-table-wrap td small {
+  display: block;
+  color: #7e8b82;
+}
+.rp-state {
+  display: inline-flex;
+  border-radius: 20px;
+  padding: 4px 9px;
+  background: #edf0ee;
+  color: #718074;
+  font-size: 10px;
+  font-weight: 650;
+  white-space: nowrap;
+}
+.rp-state-nueva {
+  background: #dcf6e2;
+  color: #13863d;
+}
+.rp-state-contactada {
+  background: #e0edfb;
+  color: #366d9f;
+}
+.rp-state-convertida {
+  background: #e5e2fa;
+  color: #7160a9;
+}
+.rp-state-descartada {
+  background: #f5e7e3;
+  color: #a46757;
+}
+.rp-pagination {
+  display: flex;
+  gap: 22px;
+  justify-content: flex-end;
+  margin-top: 20px;
+  font-size: 12px;
+}
+.rp-back {
+  font-size: 12px;
+  display: inline-block;
+  margin-bottom: 20px;
+}
+.rp-detail-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0;
+  border: 1px solid #dfe8e1;
+  border-radius: 9px;
+  background: white;
+  overflow: hidden;
+}
+.rp-detail-grid > div {
+  padding: 18px 20px;
+  border-bottom: 1px solid #e6ede7;
+}
+.rp-detail-grid dt {
+  font-size: 11px;
+  color: #7c8b80;
+}
+.rp-detail-grid dd {
+  font-size: 13px;
+  margin-top: 5px;
+  overflow-wrap: anywhere;
+}
+.rp-box {
+  margin-top: 22px;
+  padding: 23px;
+  background: white;
+  border: 1px solid #dfe8e1;
+  border-radius: 9px;
+}
+.rp-box h2 {
+  font-size: 16px;
+  font-weight: 650;
+  margin-bottom: 13px;
+}
+.rp-prewrap {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  font-size: 13px;
+}
+.rp-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-bottom: 23px;
+}
+.rp-box label {
+  display: block;
+  font-size: 12px;
+  margin-bottom: 9px;
+  font-weight: 600;
+}
+.rp-box textarea {
+  display: block;
+  margin-bottom: 13px;
+}
+.rp-message {
+  font-size: 12px;
+  color: #287b43;
+  margin-top: 15px;
+}
+.rp-login-page {
+  min-height: 100dvh;
+  display: grid;
+  place-items: center;
+  padding: 25px;
+}
+.rp-login-page > div {
+  width: 100%;
+  max-width: 400px;
+}
+.rp-login-page .rp-brand {
+  margin-bottom: 20px;
+  text-align: center;
+}
+.rp-login-form {
+  padding: 29px;
+  border: 1px solid #dce7df;
+  border-radius: 12px;
+  background: white;
+}
+.rp-login-form h1 {
+  font-size: 22px;
+  font-weight: 700;
+}
+.rp-login-form > p {
+  color: #7c8c81;
+  font-size: 12px;
+  margin: 8px 0 23px;
+}
+.rp-login-form label {
+  display: block;
+  font-size: 12px;
+  font-weight: 600;
+  margin: 17px 0 7px;
+}
+.rp-password {
+  display: flex;
+  align-items: center;
+  position: relative;
+}
+.rp-password input {
+  padding-right: 45px;
+}
+.rp-login-page .rp-password button {
+  position: absolute;
+  right: 6px;
+  border: 0;
+  padding: 7px;
+  background: transparent;
+}
+.rp-login-form > button {
+  width: 100%;
+  margin-top: 23px;
+}
+.rp-login-form .rp-error {
+  color: #a64c3a;
+  margin: 14px 0 0;
+}
+.rp-return {
+  display: block;
+  text-align: center;
+  margin-top: 20px;
+  font-size: 12px;
+}
+.rp-loading {
+  padding: 40px;
+  min-height: 100dvh;
+}
+.rp-sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+}
+@media (max-width: 850px) {
+  .rp-shell {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .rp-sidebar {
+    padding: 14px 19px;
+    display: flex;
+    gap: 15px;
+    align-items: center;
+    flex-wrap: wrap;
+  }
+  .rp-sidebar .rp-brand {
+    font-size: 24px;
+  }
+  .rp-sidebar nav {
+    margin: 0 0 0 auto;
+  }
+  .rp-sidebar nav a {
+    padding: 9px;
+    font-size: 10px;
+  }
+  .rp-public-link {
+    display: none !important;
+  }
+  .rp-content {
+    padding: 24px 18px;
+  }
+  .rp-header {
+    padding: 15px 20px;
+    min-height: 63px;
+  }
+  .rp-detail-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (max-width: 500px) {
+  .rp-detail-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .rp-page-title h1 {
+    font-size: 21px;
+  }
+  .rp-filters {
+    gap: 12px;
+  }
+  .rp-filters label {
+    width: 100%;
+  }
+  .rp-header small {
+    display: block;
+    margin-left: 0;
+  }
+  .rp-box {
+    padding: 18px;
+  }
+  .rp-login-form {
+    padding: 23px;
+  }
+}

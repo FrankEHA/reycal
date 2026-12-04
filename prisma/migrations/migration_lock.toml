@@ -1,0 +1,2 @@
+# Migraciones PostgreSQL del proyecto existente.
+provider = "postgresql"

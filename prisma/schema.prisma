@@ -1,0 +1,409 @@
+// Esquema de Reycal. Montos de pedidos, cotizaciones y precios en Decimal(10,2);
+// las solicitudes públicas conservan céntimos enteros (estimado previo, ya migrado).
+
+generator client {
+  provider        = "prisma-client"
+  output          = "../src/lib/generated/prisma"
+  // Relaciones en una sola consulta SQL (JOIN/LATERAL) en lugar de una por nivel:
+  // cada viaje a la base cuenta, sobre todo lejos de la región de Neon.
+  previewFeatures = ["relationJoins"]
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+// ───────────── Personal ─────────────
+
+enum RolPersonal {
+  ADMIN
+  ATENCION
+  TALLER
+}
+
+model UsuarioPersonal {
+  id            String      @id @default(cuid())
+  email         String      @unique
+  nombre        String
+  passwordHash  String
+  rol           RolPersonal
+  activo        Boolean     @default(true)
+  creadoEn      DateTime    @default(now())
+  actualizadoEn DateTime    @updatedAt
+
+  pedidosCreados      Pedido[]
+  cotizacionesCreadas Cotizacion[]
+  cambiosEstado       HistorialEstado[]
+  pagosRegistrados    Pago[]            @relation("PagoRegistradoPor")
+  pagosAutorizados    Pago[]            @relation("PagoAutorizadoPor")
+  pagosAnulados       Pago[]            @relation("PagoAnuladoPor")
+  avisos              AvisoWhatsapp[]
+  entregas            Entrega[]
+}
+
+// ───────────── Clientes (RF-01) ─────────────
+
+enum TipoCliente {
+  INDIVIDUAL
+  INSTITUCIONAL
+}
+
+model Cliente {
+  id            Int         @id @default(autoincrement())
+  tipo          TipoCliente
+  nombre        String
+  // DNI (8) o RUC (11); opcional, pero único si se ingresa.
+  documento     String?     @unique
+  telefono      String?
+  email         String?
+  direccion     String?
+  creadoEn      DateTime    @default(now())
+  actualizadoEn DateTime    @updatedAt
+
+  pedidos      Pedido[]
+  cotizaciones Cotizacion[]
+
+  @@index([nombre])
+}
+
+// ───────────── Catálogo ─────────────
+
+model Prenda {
+  id          Int      @id @default(autoincrement())
+  // Coincide con el slug del catálogo público (features/sitio/catalogo.ts).
+  slug        String   @unique
+  nombre      String
+  categoria   String
+  precioDesde Decimal  @db.Decimal(10, 2)
+  activo      Boolean  @default(true)
+  creadoEn    DateTime @default(now())
+
+  items           PedidoItem[]
+  itemsCotizacion CotizacionItem[]
+  precios         ListaPrecio[]
+}
+
+model Material {
+  id       Int      @id @default(autoincrement())
+  nombre   String   @unique
+  activo   Boolean  @default(true)
+  creadoEn DateTime @default(now())
+
+  items           PedidoItem[]
+  itemsCotizacion CotizacionItem[]
+  precios         ListaPrecio[]
+}
+
+// Precio unitario por combinación prenda + material (RF-03).
+model ListaPrecio {
+  id            Int      @id @default(autoincrement())
+  prendaId      Int
+  materialId    Int
+  precio        Decimal  @db.Decimal(10, 2)
+  actualizadoEn DateTime @updatedAt
+
+  prenda   Prenda   @relation(fields: [prendaId], references: [id], onDelete: Cascade)
+  material Material @relation(fields: [materialId], references: [id], onDelete: Cascade)
+
+  @@unique([prendaId, materialId])
+}
+
+// Desde cierta cantidad total de prendas se aplica un porcentaje.
+model DescuentoVolumen {
+  id             Int @id @default(autoincrement())
+  cantidadMinima Int @unique
+  porcentaje     Int
+}
+
+// Fila única (id = 1) con parámetros generales editables por ADMIN.
+model Configuracion {
+  id                       Int      @id @default(1)
+  vigenciaCotizacionDias   Int      @default(7)
+  // Sprint 3: adelanto mínimo, plantilla del aviso y regla de entrega.
+  adelantoMinimoPorcentaje Int      @default(40)
+  plantillaAviso           String   @default("Hola {cliente}, su pedido N.° {numero} de Reycal ya está listo para recoger. Saldo pendiente: S/ {saldo}. ¡Gracias por su preferencia!")
+  permitirEntregaConSaldo  Boolean  @default(false)
+  actualizadoEn            DateTime @updatedAt
+}
+
+// ───────────── Pedidos (RF-02, RF-04, RF-10) ─────────────
+
+enum EstadoPedido {
+  REGISTRADO
+  EN_CONFECCION
+  CONTROL_CALIDAD
+  EN_ALMACEN
+  ENTREGADO
+}
+
+model Pedido {
+  id                  Int          @id @default(autoincrement())
+  // Correlativo de 4 dígitos (0001, 0002…), generado en transacción.
+  numero              String       @unique
+  clienteId           Int
+  fechaEntrega        DateTime     @db.Date
+  estado              EstadoPedido @default(REGISTRADO)
+  observaciones       String       @default("")
+  subtotal            Decimal      @db.Decimal(10, 2)
+  porcentajeDescuento Int          @default(0)
+  descuento           Decimal      @default(0) @db.Decimal(10, 2)
+  total               Decimal      @db.Decimal(10, 2)
+  cotizacionId        Int?         @unique
+  creadoPorId         String
+  creadoEn            DateTime     @default(now())
+  actualizadoEn       DateTime     @updatedAt
+
+  cliente    Cliente           @relation(fields: [clienteId], references: [id])
+  cotizacion Cotizacion?       @relation(fields: [cotizacionId], references: [id])
+  creadoPor  UsuarioPersonal   @relation(fields: [creadoPorId], references: [id])
+  items      PedidoItem[]
+  historial  HistorialEstado[]
+  pagos      Pago[]
+  avisos     AvisoWhatsapp[]
+  entrega    Entrega?
+
+  @@index([clienteId])
+  @@index([estado, fechaEntrega])
+  @@index([fechaEntrega])
+}
+
+model PedidoItem {
+  id              Int     @id @default(autoincrement())
+  pedidoId        Int
+  prendaId        Int
+  materialId      Int?
+  personalizacion String  @default("")
+  cantidad        Int
+  precioUnitario  Decimal @db.Decimal(10, 2)
+  aLaMedida       Boolean @default(false)
+
+  pedido   Pedido          @relation(fields: [pedidoId], references: [id], onDelete: Cascade)
+  prenda   Prenda          @relation(fields: [prendaId], references: [id])
+  material Material?       @relation(fields: [materialId], references: [id])
+  tallas   TallaPersona[]
+  medidas  MedidaPersona[]
+
+  @@index([pedidoId])
+}
+
+model TallaPersona {
+  id     Int    @id @default(autoincrement())
+  itemId Int
+  orden  Int
+  nombre String
+  talla  String
+
+  item PedidoItem @relation(fields: [itemId], references: [id], onDelete: Cascade)
+
+  @@index([itemId])
+}
+
+// Medidas en centímetros para prendas a la medida.
+model MedidaPersona {
+  id          Int      @id @default(autoincrement())
+  itemId      Int
+  orden       Int
+  nombre      String
+  pecho       Decimal? @db.Decimal(5, 1)
+  cintura     Decimal? @db.Decimal(5, 1)
+  cadera      Decimal? @db.Decimal(5, 1)
+  largo       Decimal? @db.Decimal(5, 1)
+  manga       Decimal? @db.Decimal(5, 1)
+  observacion String   @default("")
+
+  item PedidoItem @relation(fields: [itemId], references: [id], onDelete: Cascade)
+
+  @@index([itemId])
+}
+
+model HistorialEstado {
+  id             Int           @id @default(autoincrement())
+  pedidoId       Int
+  estadoAnterior EstadoPedido?
+  estadoNuevo    EstadoPedido
+  usuarioId      String
+  creadoEn       DateTime      @default(now())
+
+  pedido  Pedido          @relation(fields: [pedidoId], references: [id], onDelete: Cascade)
+  usuario UsuarioPersonal @relation(fields: [usuarioId], references: [id])
+
+  @@index([pedidoId, creadoEn])
+}
+
+// ───────────── Pagos, avisos y entregas (sprint 3: RF-06, RF-07, RF-08) ─────────────
+
+enum ConceptoPago {
+  ADELANTO
+  PAGO_PARCIAL
+  CANCELACION
+}
+
+enum MedioPago {
+  EFECTIVO
+  YAPE
+  PLIN
+  TRANSFERENCIA
+}
+
+// Los pagos no se borran: solo se anulan (ADMIN), con motivo y usuario.
+model Pago {
+  id              Int          @id @default(autoincrement())
+  pedidoId        Int
+  monto           Decimal      @db.Decimal(10, 2)
+  concepto        ConceptoPago
+  medio           MedioPago
+  fecha           DateTime     @db.Date
+  observacion     String       @default("")
+  registradoPorId String
+  // ADMIN que autorizó un adelanto menor al mínimo configurado.
+  autorizadoPorId String?
+  anulado         Boolean      @default(false)
+  motivoAnulacion String?
+  anuladoPorId    String?
+  anuladoEn       DateTime?
+  creadoEn        DateTime     @default(now())
+
+  pedido        Pedido           @relation(fields: [pedidoId], references: [id], onDelete: Cascade)
+  registradoPor UsuarioPersonal  @relation("PagoRegistradoPor", fields: [registradoPorId], references: [id])
+  autorizadoPor UsuarioPersonal? @relation("PagoAutorizadoPor", fields: [autorizadoPorId], references: [id])
+  anuladoPor    UsuarioPersonal? @relation("PagoAnuladoPor", fields: [anuladoPorId], references: [id])
+
+  @@index([pedidoId, fecha])
+  @@index([fecha])
+}
+
+model AvisoWhatsapp {
+  id        Int      @id @default(autoincrement())
+  pedidoId  Int
+  usuarioId String
+  creadoEn  DateTime @default(now())
+
+  pedido  Pedido          @relation(fields: [pedidoId], references: [id], onDelete: Cascade)
+  usuario UsuarioPersonal @relation(fields: [usuarioId], references: [id])
+
+  @@index([pedidoId, creadoEn])
+}
+
+model Entrega {
+  id          Int      @id @default(autoincrement())
+  pedidoId    Int      @unique
+  recibidoPor String
+  dniRecibe   String?
+  observacion String   @default("")
+  usuarioId   String
+  creadoEn    DateTime @default(now())
+
+  pedido  Pedido          @relation(fields: [pedidoId], references: [id], onDelete: Cascade)
+  usuario UsuarioPersonal @relation(fields: [usuarioId], references: [id])
+
+  @@index([creadoEn])
+}
+
+// ───────────── Cotizaciones (RF-03) ─────────────
+
+enum EstadoCotizacion {
+  PENDIENTE
+  ACEPTADA
+  CONVERTIDA
+  VENCIDA
+}
+
+enum OrigenCotizacion {
+  PANEL
+  CATALOGO
+}
+
+model Cotizacion {
+  id                  Int              @id @default(autoincrement())
+  numero              String           @unique
+  clienteId           Int
+  subtotal            Decimal          @db.Decimal(10, 2)
+  porcentajeDescuento Int
+  descuento           Decimal          @db.Decimal(10, 2)
+  total               Decimal          @db.Decimal(10, 2)
+  vigenteHasta        DateTime         @db.Date
+  estado              EstadoCotizacion @default(PENDIENTE)
+  origen              OrigenCotizacion @default(PANEL)
+  observaciones       String           @default("")
+  solicitudId         Int?             @unique
+  creadoPorId         String
+  creadoEn            DateTime         @default(now())
+  actualizadoEn       DateTime         @updatedAt
+
+  cliente   Cliente              @relation(fields: [clienteId], references: [id])
+  solicitud SolicitudCotizacion? @relation(fields: [solicitudId], references: [id])
+  creadoPor UsuarioPersonal      @relation(fields: [creadoPorId], references: [id])
+  items     CotizacionItem[]
+  pedido    Pedido?
+
+  @@index([estado, vigenteHasta])
+  @@index([clienteId])
+}
+
+model CotizacionItem {
+  id              Int     @id @default(autoincrement())
+  cotizacionId    Int
+  prendaId        Int
+  materialId      Int?
+  personalizacion String  @default("")
+  cantidad        Int
+  precioUnitario  Decimal @db.Decimal(10, 2)
+
+  cotizacion Cotizacion @relation(fields: [cotizacionId], references: [id], onDelete: Cascade)
+  prenda     Prenda     @relation(fields: [prendaId], references: [id])
+  material   Material?  @relation(fields: [materialId], references: [id])
+
+  @@index([cotizacionId])
+}
+
+// ───────────── Solicitudes del catálogo público ─────────────
+
+enum EstadoSolicitudCotizacion {
+  NUEVA
+  CONTACTADA
+  CONVERTIDA
+  DESCARTADA
+}
+
+model SolicitudCotizacion {
+  id                  Int                       @id @default(autoincrement())
+  codigo              String                    @unique
+  estado              EstadoSolicitudCotizacion @default(NUEVA)
+  prendaSlug          String
+  prendaNombre        String
+  precioBaseCentimos  Int
+  cantidad            Int
+  material            String
+  personalizacion     String
+  tallas              Json
+  listaPosterior      Boolean
+  detalles            String                    @default("")
+  fechaNecesaria      DateTime                  @db.Date
+  tipoCliente         String
+  nombre              String
+  whatsapp            String
+  email               String?
+  aceptaContacto      Boolean
+  consentimientoEn    DateTime                  @default(now())
+  subtotalCentimos    Int
+  descuentoPorcentaje Int
+  totalCentimos       Int
+  notasInternas       String                    @default("")
+  contactadaEn        DateTime?
+  creadoEn            DateTime                  @default(now())
+  actualizadoEn       DateTime                  @updatedAt
+
+  cotizacion Cotizacion?
+
+  @@index([estado, creadoEn])
+  @@index([creadoEn])
+}
+
+// Ventana móvil compartida entre procesos; solo se conserva una huella HMAC de la IP.
+model IntentoEnvio {
+  id       String   @id @default(cuid())
+  clave    String
+  creadoEn DateTime @default(now())
+
+  @@index([clave, creadoEn])
+}

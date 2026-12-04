@@ -1,0 +1,422 @@
+/* Cotización pública: controles táctiles y formulario desplazable dentro del modal. */
+.rc-site button {
+  font-family: inherit;
+}
+button.rc-solid-link,
+button.rc-white-link {
+  border: 0;
+}
+button.rc-quote-button {
+  width: 100%;
+  background: white;
+}
+button.rc-quote-button:hover {
+  background: var(--green);
+}
+.rc-account-buttons .rc-header-whatsapp {
+  display: inline-flex;
+  gap: 8px;
+  height: 41px;
+  font-size: 12px;
+  padding-inline: 15px;
+}
+.rc-site.rc-quote-dialog {
+  width: min(820px, calc(100% - 28px));
+  max-width: 820px;
+  max-height: 91dvh;
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+  padding: 0;
+  overflow: hidden;
+  border-radius: 16px;
+}
+.rc-quote-heading {
+  flex-shrink: 0;
+  padding: 24px 55px 20px 28px;
+  border-bottom: 1px solid #e3ebe5;
+}
+.rc-quote-heading h2 {
+  font-family: inherit;
+  font-size: 22px;
+  font-weight: 700;
+  line-height: 1.25;
+}
+.rc-quote-heading p {
+  margin-top: 8px;
+  font-size: 12px;
+  color: #738077;
+}
+.rc-quote-close {
+  position: absolute;
+  top: 20px;
+  right: 19px;
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  color: #607466;
+  background: #f0f5f1;
+  border: 0;
+  border-radius: 50%;
+}
+.rc-quote-close:hover {
+  background: #e3eee6;
+}
+.rc-quote-form {
+  padding: 22px 28px 25px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  min-height: 0;
+}
+.rc-quote-product {
+  display: flex;
+  align-items: center;
+  gap: 19px;
+  padding: 14px 16px;
+  border: 1px solid #e2ebe4;
+  border-radius: 10px;
+  background: #f5f8f5;
+  margin-bottom: 22px;
+}
+.rc-quote-product > img {
+  object-fit: contain;
+  width: 82px;
+  height: 88px;
+  mix-blend-mode: multiply;
+}
+.rc-quote-product > div {
+  flex: 1;
+  min-width: 0;
+}
+.rc-quote-product strong,
+.rc-quote-product span,
+.rc-quote-product label {
+  display: block;
+}
+.rc-quote-product strong {
+  font-size: 15px;
+  font-weight: 650;
+}
+.rc-quote-product span {
+  font-size: 13px;
+  color: #14833d;
+  margin: 3px 0 8px;
+  font-weight: 600;
+}
+.rc-quote-product label {
+  color: #708077;
+  font-size: 10px;
+  margin-bottom: 4px;
+}
+.rc-quote-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 17px 20px;
+  margin-bottom: 22px;
+}
+.rc-quote-field {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 7px;
+  min-width: 0;
+}
+.rc-quote-field > label,
+.rc-quote-form legend {
+  font-size: 12px;
+  font-weight: 650;
+}
+.rc-quote-field small {
+  font-size: 10px;
+  color: #78847b;
+  font-weight: 400;
+}
+.rc-quote-form input:not([type="checkbox"]),
+.rc-quote-form select,
+.rc-quote-form textarea {
+  border: 1px solid #dce6de;
+  border-radius: 6px;
+  min-width: 0;
+  max-width: 100%;
+  width: 100%;
+  padding: 10px 11px;
+  background: white;
+  color: #27362b;
+  font: inherit;
+  font-size: 12px;
+  min-height: 41px;
+}
+.rc-quote-form textarea {
+  resize: vertical;
+}
+.rc-quote-form fieldset {
+  min-width: 0;
+  padding: 0;
+  margin: 0 0 22px;
+  border: 0;
+}
+.rc-quote-form legend {
+  margin-bottom: 12px;
+}
+.rc-quote-form .rc-counter {
+  display: flex;
+  align-items: center;
+  border: 1px solid #dce6de;
+  border-radius: 6px;
+  overflow: hidden;
+  width: fit-content;
+}
+.rc-counter button {
+  flex-shrink: 0;
+  width: 40px;
+  height: 40px;
+  border: 0;
+  display: grid;
+  place-items: center;
+  background: #f3f7f3;
+  color: #278548;
+}
+.rc-counter button:disabled {
+  color: #aebbb1;
+  cursor: default;
+}
+.rc-quote-form .rc-counter input {
+  border: 0;
+  border-radius: 0;
+  width: 66px;
+  min-height: 40px;
+  text-align: center;
+  appearance: textfield;
+  padding: 8px 0;
+}
+.rc-counter input::-webkit-inner-spin-button {
+  -webkit-appearance: none;
+}
+.rc-counter output {
+  min-width: 29px;
+  padding: 8px 3px;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+.rc-quote-check {
+  display: flex;
+  align-items: flex-start;
+  gap: 9px;
+  font-size: 12px;
+  line-height: 1.65;
+  cursor: pointer;
+}
+.rc-quote-check input {
+  width: 17px;
+  height: 17px;
+  flex-shrink: 0;
+  margin-top: 2px;
+  accent-color: #16a34a;
+}
+.rc-size-grid {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 9px;
+  margin-top: 15px;
+}
+.rc-size-grid > div > strong {
+  display: block;
+  text-align: center;
+  margin-bottom: 6px;
+  font-size: 11px;
+}
+.rc-size-grid .rc-counter {
+  width: 100%;
+  justify-content: space-between;
+}
+.rc-size-grid .rc-counter button {
+  width: 30px;
+  height: 34px;
+}
+.rc-quote-sizes > p {
+  font-size: 10px;
+  color: #85735b;
+  margin-top: 9px;
+}
+.rc-quote-sizes > p.rc-sizes-complete {
+  color: #198743;
+}
+.rc-phone-field {
+  display: flex;
+  align-items: center;
+  border: 1px solid #dce6de;
+  border-radius: 6px;
+  overflow: hidden;
+}
+.rc-phone-field > span {
+  color: #7a887e;
+  background: #f4f7f4;
+  padding: 10px 11px;
+  font-size: 12px;
+}
+.rc-quote-form .rc-phone-field > input {
+  border: 0;
+  border-radius: 0;
+}
+.rc-quote-honeypot {
+  position: absolute;
+  left: -10000px;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+}
+.rc-quote-errors {
+  background: #fff1ed;
+  border: 1px solid #f1cfc5;
+  border-radius: 7px;
+  padding: 12px 14px 12px 28px;
+  margin: 16px 0 0;
+  color: #a03e2c;
+  font-size: 12px;
+  list-style: disc;
+}
+.rc-quote-total {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 15px;
+  margin-top: 19px;
+  padding-top: 19px;
+  border-top: 1px solid #e1e9e2;
+}
+.rc-quote-total > div > span,
+.rc-quote-total strong,
+.rc-quote-total small {
+  display: block;
+}
+.rc-quote-total > div > span {
+  font-size: 11px;
+  color: #748179;
+}
+.rc-quote-total strong {
+  font-size: 25px;
+  font-weight: 700;
+  color: #14883e;
+  margin-top: 3px;
+}
+.rc-quote-total small {
+  font-size: 10px;
+  color: #6b7d70;
+  margin-top: 3px;
+}
+.rc-quote-total .rc-solid-link {
+  min-height: 42px;
+  padding-inline: 23px;
+  font-size: 12px;
+}
+.rc-quote-total button:disabled {
+  opacity: 0.65;
+  cursor: wait;
+}
+.rc-quote-success {
+  padding: 35px 32px 40px;
+  text-align: center;
+  overflow-y: auto;
+}
+.rc-quote-success > svg {
+  margin: 0 auto 18px;
+  color: #16a34a;
+}
+.rc-quote-success h2 {
+  font-size: 20px;
+  line-height: 1.5;
+  font-weight: 650;
+  outline: none;
+}
+.rc-quote-success p {
+  color: #728077;
+  margin-top: 13px;
+  font-size: 13px;
+}
+.rc-quote-success a {
+  margin-top: 23px;
+}
+.rc-spin {
+  animation: rc-spin 1s linear infinite;
+}
+@keyframes rc-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+@media (max-width: 640px) {
+  .rc-site.rc-quote-dialog {
+    width: calc(100% - 18px);
+    max-height: 94dvh;
+    border-radius: 12px;
+  }
+  .rc-quote-heading {
+    padding: 19px 48px 15px 18px;
+  }
+  .rc-quote-heading h2 {
+    font-size: 19px;
+  }
+  .rc-quote-heading p {
+    font-size: 11px;
+  }
+  .rc-quote-close {
+    top: 15px;
+    right: 12px;
+  }
+  .rc-quote-form {
+    padding: 18px;
+  }
+  .rc-quote-grid {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 15px;
+  }
+  .rc-quote-product {
+    padding: 11px;
+    gap: 12px;
+  }
+  .rc-quote-product > img {
+    width: 65px;
+    height: 83px;
+  }
+  .rc-quote-product strong {
+    font-size: 13px;
+  }
+  .rc-quote-form input:not([type="checkbox"]),
+  .rc-quote-form select,
+  .rc-quote-form textarea {
+    font-size: 16px;
+    min-height: 43px;
+  }
+  .rc-size-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 13px;
+  }
+  .rc-size-grid .rc-counter button {
+    height: 39px;
+    width: 31px;
+  }
+  .rc-quote-total {
+    flex-direction: column;
+    align-items: stretch;
+  }
+  .rc-quote-total .rc-solid-link {
+    width: 100%;
+  }
+  .rc-account-buttons .rc-header-whatsapp {
+    font-size: 10px;
+    padding-inline: 10px;
+    height: 37px;
+    gap: 6px;
+  }
+  .rc-account-buttons .rc-header-whatsapp svg {
+    display: block;
+    width: 15px;
+  }
+}
+@media (max-width: 370px) {
+  .rc-account-buttons .rc-header-whatsapp {
+    font-size: 9px;
+    padding-inline: 7px;
+  }
+}
